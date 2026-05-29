@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Альбом: {{ album.name }}{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <h1>{% if album.name == 'Неизвестный альбом' %}Песни вне альбомов{% else %}{{ album.name }}{% endif %}</h1>
+    <ul class="list-group list-group-flush">
+        {% for song in songs %}
+        <li class="list-group-item bg-transparent"><a href="/song/{{ song.id }}">{{ song.title }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+<p class="mt-3"><a href="/">← На главную</a></p>
+{% endblock %}

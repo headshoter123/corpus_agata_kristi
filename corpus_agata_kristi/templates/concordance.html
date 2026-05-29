@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Результаты поиска{% endblock %}
+{% block content %}
+<h1 class="mb-3">Результаты поиска{% if query %}: «{{ query }}»{% endif %}</h1>
+
+{% if results %}
+    <p class="text-secondary">Найдено: {{ total_results }}. Показаны {{ (page-1)*100 + 1 }} – {{ [page*100, total_results] | min }}</p>
+
+    {% for item in results %}
+    <div class="card p-3 mb-3">
+        <h4>
+            <a href="/song/{{ item.song_id }}" class="text-decoration-none">
+                {{ item.artist }} — {{ item.title }}
+            </a>
+            <small class="text-muted">({{ item.album }})</small>
+        </h4>
+        <p>Слово: <strong>{{ item.word }}</strong> (лемма: {{ item.lemma }})</p>
+        {% if item.context %}
+            <div class="context-text">📖 {{ item.context | safe }}</div>
+        {% endif %}
+        {% if item.tags %}
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                {% for tag in item.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- Пагинация -->
+    {% if total_pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('search', page=page-1, **pagination_params) }}">← Назад</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">{{ page }} / {{ total_pages }}</span></li>
+            <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('search', page=page+1, **pagination_params) }}">Вперёд →</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+{% else %}
+    <div class="alert alert-warning">Ничего не найдено.</div>
+{% endif %}
+
+<p class="mt-3"><a href="/">← На главную</a></p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Корпус Агата Кристи — Главная{% endblock %}
+{% block content %}
+<div class="card p-5 text-center">
+    <h1 class="mb-3">🎸 Лингвистический корпус группы «Агата Кристи»</h1>
+    <p class="lead mb-5">Добро пожаловать в морфологически размеченный корпус текстов культовой рок-группы. Здесь вы можете искать слова и фразы, анализировать грамматику и читать историю коллектива.</p>
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h3>🔍 Поиск по корпусу</h3>
+                <p>Исследуйте тексты песен с фильтрами по частям речи, падежам, временам и альбомам.</p>
+                <a href="/corpus" class="btn btn-primary">Перейти к поиску</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h3>📖 История группы</h3>
+                <p>Узнайте о пути коллектива от создания до наших дней.</p>
+                <a href="/history" class="btn btn-primary">Читать историю</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <h3>📊 Частотный анализ</h3>
+                <p>Топ-100 самых употребляемых лемм в песнях.</p>
+                <a href="/frequency" class="btn btn-primary">Смотреть анализ</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

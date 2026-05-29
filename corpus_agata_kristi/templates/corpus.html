@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Поиск по корпусу{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <h1 class="mb-4">🔍 Поиск по корпусу</h1>
+
+    <form action="/search" method="get" id="search-form">
+        <!-- Выбор типа поиска -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Искать по:</label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input custom-radio" type="radio" name="search_type" value="word" id="wordRadio" checked>
+                <label class="form-check-label" for="wordRadio">Словоформе</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input custom-radio" type="radio" name="search_type" value="lemma" id="lemmaRadio">
+                <label class="form-check-label" for="lemmaRadio">Лемме</label>
+            </div>
+        </div>
+
+        <!-- Поле ввода -->
+        <div class="input-group mb-4">
+            <input type="text" name="query" class="form-control" placeholder="Введите слово или его часть" autofocus>
+            <button type="submit" class="btn btn-primary">Искать</button>
+        </div>
+
+        <!-- Фильтры по альбому и песне -->
+        <div class="accordion mb-3" id="albumAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#albumCollapse">
+                        🎵 Альбом и песня
+                    </button>
+                </h2>
+                <div id="albumCollapse" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <!-- Выбор альбома -->
+                        <div class="accordion" id="innerAlbum">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAlbum">
+                                        Альбом
+                                    </button>
+                                </h2>
+                                <div id="collapseAlbum" class="accordion-collapse collapse" data-bs-parent="#innerAlbum">
+                                    <div class="accordion-body">
+                                        <input type="hidden" name="album" id="input-album" value="">
+                                        <div class="filter-options" data-key="album">
+                                            {% for album in albums %}
+                                            <a href="#" class="filter-option" data-value="{{ album.id }}">
+                                                <span class="check-mark">✓</span>
+                                                {% if album.name == 'Неизвестный альбом' %}Песни вне альбомов{% else %}{{ album.name }}{% endif %}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Выбор песни -->
+                        <div class="accordion mt-2" id="innerSong">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSong">
+                                        Песня
+                                    </button>
+                                </h2>
+                                <div id="collapseSong" class="accordion-collapse collapse" data-bs-parent="#innerSong">
+                                    <div class="accordion-body">
+                                        <input type="hidden" name="song" id="input-song" value="">
+                                        <div class="filter-options" data-key="song">
+                                            {% for song in songs_list %}
+                                            <a href="#" class="filter-option" data-value="{{ song.id }}">
+                                                <span class="check-mark">✓</span>
+                                                {% if song.name == 'Неизвестный альбом' %}Песни вне альбомов{% else %}{{ song.name }}{% endif %} — {{ song.title }}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Грамматические фильтры -->
+        <div class="accordion" id="grammarAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#grammarCollapse">
+                        📚 Грамматические признаки
+                    </button>
+                </h2>
+                <div id="grammarCollapse" class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            {% set filter_names = {
+                                'pos': 'Часть речи',
+                                'tense': 'Время',
+                                'number': 'Число',
+                                'gender': 'Род',
+                                'case': 'Падеж',
+                                'aspect': 'Вид',
+                                'person': 'Лицо',
+                                'mood': 'Наклонение',
+                                'voice': 'Залог',
+                                'animacy': 'Одушевлённость',
+                                'transitivity': 'Переходность',
+                                'anaphoricity': 'Анафоричность',
+                                'quality': 'Качественность'
+                            } %}
+
+                            {% for key, label in filter_names.items() %}
+                            <div class="col-md-6">
+                                <div class="accordion" id="inner-{{ key }}">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ key }}">
+                                                {{ label }}
+                                            </button>
+                                        </h2>
+                                        <div id="collapse-{{ key }}" class="accordion-collapse collapse" data-bs-parent="#inner-{{ key }}">
+                                            <div class="accordion-body">
+                                                <input type="hidden" name="{{ key }}" id="input-{{ key }}" value="">
+                                                <div class="filter-options" data-key="{{ key }}">
+                                                    {% for v in filters[key] %}
+                                                    <a href="#" class="filter-option" data-value="{{ v }}">
+                                                        <span class="check-mark">✓</span>
+                                                        {{ tag_labels.get(v, v) }}
+                                                    </a>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Галочки выбора фильтров
+    document.querySelectorAll('.filter-options').forEach(container => {
+        const key = container.dataset.key;
+        const input = document.getElementById('input-' + key);
+        if (!input) return;
+        const options = container.querySelectorAll('.filter-option');
+
+        options.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const value = this.dataset.value;
+
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    this.querySelector('.check-mark').style.opacity = '0';
+                    input.value = '';
+                    return;
+                }
+
+                options.forEach(l => {
+                    l.classList.remove('selected');
+                    l.querySelector('.check-mark').style.opacity = '0';
+                });
+
+                this.classList.add('selected');
+                this.querySelector('.check-mark').style.opacity = '1';
+                input.value = value;
+            });
+        });
+    });
+</script>
+{% endblock %}

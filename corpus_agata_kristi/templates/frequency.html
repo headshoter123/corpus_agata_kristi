@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Частотный анализ{% endblock %}
+{% block content %}
+<div class="card">
+    <h1 style="margin-bottom: 1.5rem;">📊 Частотный анализ (топ-100 лемм)</h1>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 1px solid #444;">
+                <th style="text-align: left; padding: 0.5rem; color: #aaa;">Лемма</th>
+                <th style="text-align: right; padding: 0.5rem; color: #aaa;">Количество</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for word, cnt in frequencies %}
+            <tr style="border-bottom: 1px solid #333;">
+                <td style="padding: 0.5rem;">{{ word }}</td>
+                <td style="text-align: right; padding: 0.5rem;">{{ cnt }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="mt-3"><a href="/">← На главную</a></p>
+{% endblock %}
